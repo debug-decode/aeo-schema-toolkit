@@ -246,11 +246,17 @@ class AEO_Output {
         
         // Get selected schemas
         $selected_schemas = $data['selected_schemas'];
-        
+
+        // DEBUG: error_log('AEO DEBUG: output_schema_markup() is being called');
+        // DEBUG: error_log('AEO DEBUG: Selected schemas = ' . print_r($selected_schemas, true));
+
+        // If no schemas selected, do not output anything
         if (empty($selected_schemas)) {
             return;
         }
         
+        // DEBUG: error_log('AEO DEBUG: About to generate schema for: ' . implode(', ', $selected_schemas));
+
         echo "\n<!-- AEO Schema Toolkit JSON-LD -->\n";
         echo '<script type="application/ld+json">' . "\n";
         
@@ -263,12 +269,16 @@ class AEO_Output {
         // Order selected schemas by priority
         foreach ($schema_priority as $schema_type) {
             if (in_array($schema_type, $selected_schemas)) {
-                $ordered_schemas[] = $schema_type;
+            $ordered_schemas[] = $schema_type;
             }
-        }
-        
+        }       
+        // DEBUG: error_log('AEO DEBUG: Ordered schemas = ' . print_r($ordered_schemas, true));
+        // DEBUG: error_log('AEO DEBUG: Schema priority array = ' . print_r($schema_priority, true));  
+       
         foreach ($ordered_schemas as $schema_type) {
+            //DEBUG: error_log('AEO DEBUG: Generating schema for type: ' . $schema_type);
             $schema_object = self::generate_schema_object($schema_type, $data, $post);
+            // DEBUG: error_log('AEO DEBUG: Schema object generated: ' . print_r($schema_object, true));
             if ($schema_object) {
                 $schema_objects[] = $schema_object;
             }
