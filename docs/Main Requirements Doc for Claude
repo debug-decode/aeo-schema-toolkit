@@ -203,6 +203,7 @@
 - Custom update server integration
 - Conflict detection and priority system
 - Debug logging and preview functionality
+- Schema preview functionality (view JSON-LD before publishing)
 
 ### Phase 4: Polish & Optimization
 
@@ -312,7 +313,7 @@ aeo-schema-toolkit/
 
 ## Version Numbers:
 
-- All files should now show: Version: 1.0.6 Current (updated 23-JUL-2025)
+- All files should now show: Version: 2.0.0 Current (updated 25-JUL-2025)
 
 ### 🎯 Development Approach
 
@@ -443,14 +444,13 @@ aeo-schema-toolkit/                    ← Local development folder
 - [x] Form data saves when clicking Update/Publish
 - [x] Saved data displays when editing post/page again
 - [x] Meta tags appear in frontend `<head>` section ✅ **WORKING**
-- [x] JSON-LD schema outputs correctly ✅ **ARTICLE WORKING, FAQ NOT OUTPUTTING (no items), OTHERS NOT TESTED**
+- [ ] JSON-LD schema outputs correctly ❌ **NO SCHEMA OUTPUT - Selection works but nothing renders**
 - [x] Schema selection limit (max 3) enforced ✅ **WORKING**
 - [x] Social media tab functionality ✅ **WORKING**
 - [ ] FAQ schema not outputting (needs FAQ items)
 - [ ] Required field validation works
 - [ ] Auto-population from post data functions
-- [ ] Social media tab functionality
-- [ ] Character count indicators for title/description
+- [ ] Character count indicators for title/description ❌ **ATTEMPTED - Rolled back due to v1.0.7 crash**
 
 ### 📊 Test Results Log
 
@@ -536,7 +536,7 @@ aeo-schema-toolkit/                    ← Local development folder
 - **Status**: Feature request - Add to SEO tab
 - **Next**: Add JavaScript counters for title (50-60) and description (150-160)
 
-**Debug Mode**: Currently active with debug lines in class-output.php (lines 55-58)
+**Debug Mode**: Removed/commented out (previously lines 55-58 in class-output.php)
 
 **Next Steps**:
 
@@ -626,7 +626,7 @@ This document highlights features that are **not included** in the current requi
 _Document Version: 1.1_
 _Last Updated: July 23, 2025_
 _Project Start: July 22, 2025 20:51 MST_
-_Status: Phase 1 Core Foundation - 100% Complete | Phase 2 Testing - 60% Complete_
+_Status: Phase 1 Core Foundation - 100% Complete | Phase 2 Testing - 70% Complete_
 
 ```
 
