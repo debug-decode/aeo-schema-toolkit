@@ -444,7 +444,7 @@ aeo-schema-toolkit/                    ← Local development folder
 - [x] Form data saves when clicking Update/Publish
 - [x] Saved data displays when editing post/page again
 - [x] Meta tags appear in frontend `<head>` section ✅ **WORKING**
-- [ ] JSON-LD schema outputs correctly ❌ **NO SCHEMA OUTPUT - Selection works but nothing renders**
+- [x] JSON-LD schema outputs correctly ✅ **ARTICLE SCHEMA WORKING**
 - [x] Schema selection limit (max 3) enforced ✅ **WORKING**
 - [x] Social media tab functionality ✅ **WORKING**
 - [ ] FAQ schema not outputting (needs FAQ items)
