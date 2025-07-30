@@ -2,8 +2,7 @@
 /**
  * File name: class-meta-handler.php
  * Location: aeo-schema-toolkit/includes/class-meta-handler.php
- * Version: 2.0.0 Current (updated 25-JUL-2025)
- * Last Updated: 20250723 (25 JUL 2025)
+ * Last Updated: 20250728 (28 JUL 2025)
  * This file handles all database operations for storing and retrieving plugin data
  * 
  * What this file does:
@@ -70,7 +69,13 @@ class AEO_Meta_Handler {
         'org_social_facebook' => '',
         'org_social_twitter' => '',
         'org_social_linkedin' => '',
-        'org_description' => ''
+        'org_description' => '',
+        // Service Schema Fields
+        'service_name' => '',
+        'service_description' => '',
+        'service_type' => '',
+        'service_area' => '',
+        'service_price_range' => ''
     );
     
     /**

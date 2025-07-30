@@ -2,8 +2,7 @@
 /**
  * File name: class-admin.php
  * Location: aeo-schema-toolkit/includes/class-admin.php
- * Version: 2.0.0 Current (updated 23-JUL-2025)
- * Last Updated: 20250723 (23 JUL 2025)
+ * Last Updated: 20250728 (28 JUL 2025)
  * This file creates the admin interface (the forms you see when editing posts/pages)
  * 
  * What this file does:

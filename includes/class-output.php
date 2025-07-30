@@ -3,7 +3,7 @@
  * File name: class-output.php
  * Location: aeo-schema-toolkit/includes/class-output.php
  * Version: 2.0.0
- * Last Updated: 20250723 (23 JUL 2025)
+ * Last Updated: 20250728 (28 JUL 2025)
  * This file handles all frontend output including meta tags and JSON-LD schema
  * 
  * What this file does:
@@ -257,7 +257,7 @@ class AEO_Output {
         $schema_objects = array();
         
         // Generate schema objects in priority order: Article > FAQ > Organization > LocalBusiness
-        $schema_priority = array('article', 'faq', 'organization', 'localbusiness');
+        $schema_priority = array('article', 'faq', 'organization', 'localbusiness', 'service');
         $ordered_schemas = array();
         
         // Order selected schemas by priority
@@ -303,6 +303,8 @@ class AEO_Output {
                 return self::generate_organization_schema($data, $post);
             case 'localbusiness':
                 return self::generate_localbusiness_schema($data, $post);
+            case 'service':
+                return self::generate_service_schema($data, $post);
             default:
                 return null;
         }
@@ -485,6 +487,41 @@ class AEO_Output {
         
         return $schema;
     }
+
+    /**
+     * Generate Service schema
+     */
+    private static function generate_service_schema($data, $post) {
+        $schema = array(
+            '@context' => 'https://schema.org',
+            '@type' => 'Service',
+            'name' => $data['service_name'] ?: get_the_title($post->ID),
+            'description' => $data['service_description'] ?: wp_trim_words(strip_tags($post->post_content), 30, '...'),
+            'provider' => array(
+                '@type' => 'Organization',
+                'name' => get_bloginfo('name'),
+                'url' => home_url()
+            ),
+            'url' => get_permalink($post->ID)
+        );
+    
+    // Add service type if specified
+    if (!empty($data['service_type'])) {
+        $schema['serviceType'] = $data['service_type'];
+    }
+    
+    // Add area served
+    if (!empty($data['service_area'])) {
+        $schema['areaServed'] = $data['service_area'];
+    }
+    
+    // Add price range
+    if (!empty($data['service_price_range'])) {
+        $schema['priceRange'] = $data['service_price_range'];
+    }
+    
+    return $schema;
+}
     
     /**
      * Filter document title for custom SEO title

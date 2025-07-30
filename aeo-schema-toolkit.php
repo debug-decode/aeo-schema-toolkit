@@ -3,7 +3,7 @@
  * Plugin Name: AEO Schema Toolkit
  * Plugin URI: https://silentfreeway.com/aeo-schema-toolkit
  * Description: Swiss army knife for on-site AEO/SEO tasks with advanced schema markup capabilities.
- * Version: 2.0.0 Current (updated 25-JUL-2025)
+ * Version: 2.1.0 Current (updated 28-JUL-2025)
  * Author: Silent Freeway
  * Author URI: https://silentfreeway.com
  * License: GPL v2 or later
