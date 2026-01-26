@@ -31,6 +31,9 @@ class AEO_Output {
      * Initialize output hooks
      */
     public static function init() {
+        // Remove WordPress default canonical to prevent duplicates
+        remove_action('wp_head', 'rel_canonical');
+        
         // Hook into wp_head for all output
         add_action('wp_head', array(__CLASS__, 'output_meta_tags'), self::$head_priority);
         add_action('wp_head', array(__CLASS__, 'output_schema_markup'), 99); // Later for JSON-LD
@@ -77,11 +80,13 @@ class AEO_Output {
             echo '<meta name="description" content="' . esc_attr($data['meta_description']) . '">' . "\n";
         }
         
-        // Canonical URL (with environment-aware rewriting)
-        if (!empty($data['canonical_url'])) {
-            $canonical_url = AEO_Settings::maybe_rewrite_url($data['canonical_url']);
-            echo '<link rel="canonical" href="' . esc_url($canonical_url) . '">' . "\n";
-        }
+        // Canonical URL (with environment-aware rewriting and self-referencing fallback)
+        $canonical_url = !empty($data['canonical_url']) 
+            ? $data['canonical_url'] 
+            : get_permalink($post->ID);
+        
+        $canonical_url = AEO_Settings::maybe_rewrite_url($canonical_url);
+        echo '<link rel="canonical" href="' . esc_url($canonical_url) . '">' . "\n";
         
         // Robots Meta (with environment-aware forcing)
         $robots_content = array();
