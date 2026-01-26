@@ -3,7 +3,7 @@
  * Plugin Name: AEO Schema Toolkit
  * Plugin URI: https://silentfreeway.com/aeo-schema-toolkit
  * Description: Swiss army knife for on-site AEO/SEO tasks with advanced schema markup capabilities.
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Silent Freeway
  * Author URI: https://silentfreeway.com
  * License: GPL v2 or later
@@ -22,26 +22,10 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants (these make it easy to reference files and folders)
-define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.0');
+define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.1');
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_FILE', __FILE__);
-
-// Initialize Plugin Update Checker
-require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'plugin-update-checker/plugin-update-checker.php';
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
-
-$myUpdateChecker = PucFactory::buildUpdateChecker(
-    'https://github.com/debug-decode/aeo-schema-toolkit/',
-    __FILE__,
-    'aeo-schema-toolkit'
-);
-
-// Optional: Set the branch that contains the stable release (default is 'main')
-$myUpdateChecker->setBranch('main');
-
-// Optional: If your GitHub repo is private, set authentication token
-// $myUpdateChecker->setAuthentication('your-token-here');
 
 /**
  * The main plugin class that starts everything
@@ -97,9 +81,6 @@ class AEO_Schema_Toolkit {
      * Load all the files our plugin needs
      */
     private function load_dependencies() {
-        // Include our settings class (handles environment detection and settings page)
-        require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'includes/class-settings.php';
-        
         // Include our admin class (handles the meta boxes and admin interface)
         require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'includes/class-admin.php';
         
@@ -114,9 +95,6 @@ class AEO_Schema_Toolkit {
      * Initialize admin-specific functionality
      */
     private function init_admin() {
-        // Initialize settings page
-        AEO_Settings::init();
-        
         // Create our admin interface
         new AEO_Schema_Toolkit_Admin();
     }
