@@ -97,6 +97,9 @@ class AEO_Schema_Toolkit {
      * Load all the files our plugin needs
      */
     private function load_dependencies() {
+        // Include our settings class (handles environment detection and settings page)
+        require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'includes/class-settings.php';
+        
         // Include our admin class (handles the meta boxes and admin interface)
         require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'includes/class-admin.php';
         
@@ -111,6 +114,9 @@ class AEO_Schema_Toolkit {
      * Initialize admin-specific functionality
      */
     private function init_admin() {
+        // Initialize settings page
+        AEO_Settings::init();
+        
         // Create our admin interface
         new AEO_Schema_Toolkit_Admin();
     }

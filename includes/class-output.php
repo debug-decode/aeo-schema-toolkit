@@ -64,29 +64,46 @@ class AEO_Output {
         
         echo "\n<!-- AEO Schema Toolkit Meta Tags -->\n";
         
+        // Check environment
+        $is_production = AEO_Settings::is_production_environment();
+        
+        // Add debug comment if not production
+        if (!$is_production) {
+            echo "<!-- AEO: Non-production environment detected -->\n";
+        }
+        
         // Meta Description
         if (!empty($data['meta_description'])) {
             echo '<meta name="description" content="' . esc_attr($data['meta_description']) . '">' . "\n";
         }
         
-        // Canonical URL
+        // Canonical URL (with environment-aware rewriting)
         if (!empty($data['canonical_url'])) {
-            echo '<link rel="canonical" href="' . esc_url($data['canonical_url']) . '">' . "\n";
+            $canonical_url = AEO_Settings::maybe_rewrite_url($data['canonical_url']);
+            echo '<link rel="canonical" href="' . esc_url($canonical_url) . '">' . "\n";
         }
         
-        // Robots Meta
+        // Robots Meta (with environment-aware forcing)
         $robots_content = array();
         
-        if (isset($data['robots_noindex']) && $data['robots_noindex']) {
+        // Force noindex on non-production if setting enabled
+        if (!$is_production && AEO_Settings::should_force_noindex()) {
             $robots_content[] = 'noindex';
-        } else {
-            $robots_content[] = 'index';
-        }
-        
-        if (isset($data['robots_nofollow']) && $data['robots_nofollow']) {
             $robots_content[] = 'nofollow';
+            echo '<!-- AEO: Forced noindex/nofollow on non-production -->' . "\n";
         } else {
-            $robots_content[] = 'follow';
+            // Use stored settings
+            if (isset($data['robots_noindex']) && $data['robots_noindex']) {
+                $robots_content[] = 'noindex';
+            } else {
+                $robots_content[] = 'index';
+            }
+            
+            if (isset($data['robots_nofollow']) && $data['robots_nofollow']) {
+                $robots_content[] = 'nofollow';
+            } else {
+                $robots_content[] = 'follow';
+            }
         }
         
         if (!empty($robots_content)) {
@@ -125,8 +142,9 @@ class AEO_Output {
             echo '<meta property="og:description" content="' . esc_attr($data['og_description']) . '">' . "\n";
         }
         
-        // OG URL
+        // OG URL (with environment-aware rewriting)
         $og_url = !empty($data['canonical_url']) ? $data['canonical_url'] : get_permalink($post->ID);
+        $og_url = AEO_Settings::maybe_rewrite_url($og_url);
         echo '<meta property="og:url" content="' . esc_url($og_url) . '">' . "\n";
         
         // OG Site Name
