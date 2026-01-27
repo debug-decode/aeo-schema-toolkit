@@ -3,7 +3,7 @@
  * Plugin Name: AEO Schema Toolkit
  * Plugin URI: https://github.com/debug-decode/aeo-schema-toolkit/releases
  * Description: Professional SEO toolkit for managing meta tags, social media tags, and custom schema with environment-aware canonical handling. Perfect for dev/staging/production workflows.
- * Version: 2.1.4
+ * Version: 2.1.5
  * Author: Silent Freeway
  * Author URI: https://silentfreeway.com
  * License: GPL v2 or later
@@ -22,13 +22,13 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants (these make it easy to reference files and folders)
-define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.4');
+define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.5');
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_FILE', __FILE__);
 
 // Load Plugin Update Checker library for GitHub-based auto-updates
-require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'plugin-update-checker/plugin-update-checker.php';
+require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'plugin-update-checker/load-v5p6.php';
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
 // Initialize update checker
