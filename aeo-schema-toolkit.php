@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: AEO Schema Toolkit
- * Plugin URI: https://silentfreeway.com/aeo-schema-toolkit
+ * Plugin URI: https://github.com/debug-decode/aeo-schema-toolkit/releases
  * Description: Swiss army knife for on-site AEO/SEO tasks with advanced schema markup capabilities.
- * Version: 2.1.2
+ * Version: 2.1.3
  * Author: Silent Freeway
  * Author URI: https://silentfreeway.com
  * License: GPL v2 or later
@@ -22,10 +22,24 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants (these make it easy to reference files and folders)
-define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.2');
+define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.3');
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_FILE', __FILE__);
+
+// Load Plugin Update Checker library for GitHub-based auto-updates
+require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'plugin-update-checker/plugin-update-checker.php';
+use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
+
+// Initialize update checker
+$myUpdateChecker = PucFactory::buildUpdateChecker(
+    'https://github.com/debug-decode/aeo-schema-toolkit/',
+    __FILE__,
+    'aeo-schema-toolkit'
+);
+
+// Set the branch that contains releases
+$myUpdateChecker->setBranch('main');
 
 /**
  * The main plugin class that starts everything
