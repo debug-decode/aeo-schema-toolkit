@@ -3,7 +3,7 @@
  * Plugin Name: AEO Schema Toolkit
  * Plugin URI: https://silentfreeway.com/aeo-schema-toolkit
  * Description: Swiss army knife for on-site AEO/SEO tasks with advanced schema markup capabilities.
- * Version: 2.1.1
+ * Version: 2.1.2
  * Author: Silent Freeway
  * Author URI: https://silentfreeway.com
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants (these make it easy to reference files and folders)
-define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.1');
+define('AEO_SCHEMA_TOOLKIT_VERSION', '2.1.2');
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AEO_SCHEMA_TOOLKIT_PLUGIN_FILE', __FILE__);
@@ -82,6 +82,9 @@ class AEO_Schema_Toolkit {
      */
     private function load_dependencies() {
         // Include our admin class (handles the meta boxes and admin interface)
+        // Include our settings class (handles environment detection and settings page)
+        require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'includes/class-settings.php';
+        
         require_once AEO_SCHEMA_TOOLKIT_PLUGIN_DIR . 'includes/class-admin.php';
         
         // Include our meta handler class (saves and retrieves data from database)
@@ -95,6 +98,9 @@ class AEO_Schema_Toolkit {
      * Initialize admin-specific functionality
      */
     private function init_admin() {
+        // Initialize settings page
+        AEO_Settings::init();
+        
         // Create our admin interface
         new AEO_Schema_Toolkit_Admin();
     }
