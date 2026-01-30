@@ -2,7 +2,8 @@
 /**
  * File name: class-admin.php
  * Location: aeo-schema-toolkit/includes/class-admin.php
- * Last Updated: 20250728 (28 JUL 2025)
+ * Last Updated: 20250129 (29 JAN 2025)
+ * Version: 2.1.8
  * This file creates the admin interface (the forms you see when editing posts/pages)
  * 
  * What this file does:
@@ -10,17 +11,16 @@
  * 2. Creates tabs for SEO, Social Media, and Schema
  * 3. Handles saving data when you click "Update" or "Publish"
  * 4. Shows the data when you edit a post/page
+ * 
+ * CHANGES in 2.1.8:
+ * - Replaced schema checkboxes with simple textarea for custom JSON-LD
+ * - Added color-coded character counters (green = good, red = out of range)
  */
-
-
-//error_reporting(E_ALL);
-//ini_set('display_errors', 1);
 
 // Security: Don't allow this file to be accessed directly
 if (!defined('WPINC')) {
     die;
 }
-
 
 /**
  * The main admin class - this handles everything you see in the WordPress admin
@@ -78,9 +78,7 @@ class AEO_Schema_Toolkit_Admin {
             return;
         }
         
-        // We'll add CSS and JS files later - for now just placeholder
-        // wp_enqueue_style('aeo-schema-toolkit-admin', AEO_SCHEMA_TOOLKIT_PLUGIN_URL . 'assets/css/admin.css');
-        // wp_enqueue_script('aeo-schema-toolkit-admin', AEO_SCHEMA_TOOLKIT_PLUGIN_URL . 'assets/js/admin.js');
+        // We'll add CSS and JS files later if needed
     }
     
     /**
@@ -90,12 +88,6 @@ class AEO_Schema_Toolkit_Admin {
     public function render_meta_box($post) {
         // Security: Add a nonce field (prevents hackers from submitting fake data)
         wp_nonce_field('aeo_schema_toolkit_meta_box', 'aeo_schema_toolkit_nonce');
-
-        //Admin GUI debug lines added 20250725
-        //echo "<h1>Don't forget - Save Early, Save Often!</h1>";
-    //return; // Stop here for testing
-        // END Admin GUI debug lines added 20250725
-
         
         // Get existing data for this post (if any)
         $meta_data = get_post_meta($post->ID, '_aeo_schema_toolkit_data', true);
@@ -117,8 +109,8 @@ class AEO_Schema_Toolkit_Admin {
         $og_description = isset($meta_data['og_description']) ? $meta_data['og_description'] : '';
         $og_image = isset($meta_data['og_image']) ? $meta_data['og_image'] : '';
         
-        // Schema fields
-        $selected_schemas = isset($meta_data['selected_schemas']) ? $meta_data['selected_schemas'] : array();
+        // Schema field (new simplified version)
+        $custom_schema = isset($meta_data['custom_schema']) ? $meta_data['custom_schema'] : '';
         
         ?>
         <div id="aeo-schema-toolkit-container">
@@ -143,7 +135,7 @@ class AEO_Schema_Toolkit_Admin {
                                value="<?php echo esc_attr($meta_title); ?>" 
                                style="width: 100%; max-width: 500px;" 
                                placeholder="Enter custom meta title...">
-                        <br><small>Leave empty to use post title. Recommended: 50-60 characters. <span id="aeo_meta_title_count" style="color: #d63638; font-weight: bold;">[[current_count]]</span></small>
+                        <br><small>Leave empty to use post title. Recommended: 30-60 characters. <span id="aeo_meta_title_count" style="font-size: 1.5em; font-weight: bold;">0</span></small>
                     </p>
                     
                     <!-- Meta Description Field -->
@@ -154,7 +146,7 @@ class AEO_Schema_Toolkit_Admin {
                                   rows="3" 
                                   style="width: 100%; max-width: 500px;"
                                   placeholder="Enter meta description..."><?php echo esc_textarea($meta_description); ?></textarea>
-                        <br><small>Recommended: 150-160 characters. <span id="aeo_meta_description_count" style="color: #d63638; font-weight: bold;">[[current_count]]</span></small>
+                        <br><small>Recommended: 120-160 characters. <span id="aeo_meta_description_count" style="font-size: 1.5em; font-weight: bold;">0</span></small>
                     </p>
                     
                     <!-- Canonical URL Field -->
@@ -232,308 +224,220 @@ class AEO_Schema_Toolkit_Admin {
                 <!-- Tab 3: Schema Markup -->
                 <div id="aeo-tab-schema" class="aeo-tab-content">
                     <h3>Schema Markup (Structured Data)</h3>
-                    <p><small>Select up to 3 schema types for this page. Schema helps search engines understand your content better.</small></p>
-                    <p id="schema-limit-message" style="color: #d63638; font-weight: bold; display: none;">Maximum 3 schemas allowed. Uncheck one to select another.</p>
+                    <p><small>Paste your pre-generated JSON-LD schema markup below. The plugin will inject it into the page's &lt;head&gt; section.</small></p>
                     
-                    <!-- Schema Selection Checkboxes -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 20px 0;">
-                        <label>
-                            <input type="checkbox" 
-                                   name="aeo_selected_schemas[]" 
-                                   value="article" 
-                                   <?php echo in_array('article', $selected_schemas) ? 'checked' : ''; ?>>
-                            <strong>Article</strong><br>
-                            <small>For blog posts, news articles</small>
-                        </label>
-                        
-                        <label>
-                            <input type="checkbox" 
-                                   name="aeo_selected_schemas[]" 
-                                   value="faq" 
-                                   <?php echo in_array('faq', $selected_schemas) ? 'checked' : ''; ?>>
-                            <strong>FAQ</strong><br>
-                            <small>For frequently asked questions</small>
-                        </label>
-                        
-                        <label>
-                            <input type="checkbox" 
-                                   name="aeo_selected_schemas[]" 
-                                   value="organization" 
-                                   <?php echo in_array('organization', $selected_schemas) ? 'checked' : ''; ?>>
-                            <strong>Organization</strong><br>
-                            <small>For company/organization pages</small>
-                        </label>
-                        
-                        <label>
-                            <input type="checkbox" 
-                                   name="aeo_selected_schemas[]" 
-                                   value="localbusiness" 
-                                   <?php echo in_array('localbusiness', $selected_schemas) ? 'checked' : ''; ?>>
-                            <strong>Local Business</strong><br>
-                            <small>For local business pages</small>
-                        </label>
-                        
-                        <label>
-                            <input type="checkbox" 
-                                   name="aeo_selected_schemas[]" 
-                                   value="service" 
-                                   <?php echo in_array('service', $selected_schemas) ? 'checked' : ''; ?>>
-                            <strong>Service</strong><br>
-                            <small>For service-based businesses</small>
-                        </label>
-                        
-                        <label>
-                            <input type="checkbox" 
-                                   name="aeo_selected_schemas[]" 
-                                   value="product" 
-                                   <?php echo in_array('product', $selected_schemas) ? 'checked' : ''; ?>>
-                            <strong>Product</strong><br>
-                            <small>For product pages</small>
-                        </label>
+                    <p>
+                        <label for="aeo_custom_schema"><strong>Custom Schema (JSON-LD):</strong></label><br>
+                        <textarea id="aeo_custom_schema" 
+                                  name="aeo_custom_schema" 
+                                  rows="15" 
+                                  style="width: 100%; max-width: 800px; font-family: monospace; font-size: 12px;"
+                                  placeholder='Paste your JSON-LD schema here, e.g.:
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Your Article Title",
+  "author": {
+    "@type": "Person",
+    "name": "Author Name"
+  }
+}'><?php echo esc_textarea($custom_schema); ?></textarea>
+                        <br><small>Generate and validate your schema at <a href="https://validator.schema.org/" target="_blank">validator.schema.org</a> before pasting here.</small>
+                    </p>
+                    
+                    <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 10px; margin-top: 10px;">
+                        <strong>⚠️ Important:</strong>
+                        <ul style="margin: 5px 0 0 20px;">
+                            <li>Paste only valid JSON-LD format</li>
+                            <li>Do NOT include &lt;script&gt; tags (plugin adds them automatically)</li>
+                            <li>Validate your schema externally before publishing</li>
+                            <li>You can paste multiple schema objects by wrapping them in an array</li>
+                        </ul>
                     </div>
-                    
-                    <p><strong>Note:</strong> Additional schema fields will appear here based on your selections in future versions.</p>
                 </div>
             </div>
         </div>
         
         <!-- Simple CSS for tabs (inline for now) -->
         <style>
-        #aeo-schema-toolkit-container {
-            margin-top: 20px;
-        }
-        
-        .aeo-tab-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            border-bottom: 1px solid #ccc;
-        }
-        
-        .aeo-tab-list li {
-            display: inline-block;
-            margin: 0;
-        }
-        
-        .aeo-tab-link {
-            display: block;
-            padding: 10px 15px;
-            text-decoration: none;
-            background: #f1f1f1;
-            border: 1px solid #ccc;
-            border-bottom: none;
-            margin-right: 5px;
-        }
-        
-        .aeo-tab-link.active {
-            background: #fff;
-            border-bottom: 1px solid #fff;
-            margin-bottom: -1px;
-        }
-        
-        .aeo-tab-content {
-            display: none;
-            padding: 20px;
-            border: 1px solid #ccc;
-            border-top: none;
-            background: #fff;
-        }
-        
-        .aeo-tab-content.active {
-            display: block;
-        }
-        
-        .aeo-tab-content h3 {
-            margin-top: 0;
-        }
-        
-        .aeo-tab-content p {
-            margin-bottom: 15px;
-        }
-        
-        .aeo-tab-content input[type="text"],
-        .aeo-tab-content input[type="url"],
-        .aeo-tab-content textarea {
-            font-size: 14px;
-            padding: 5px;
-        }
-        
-        /* Disabled checkbox styling */
-        input[type="checkbox"]:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        input[type="checkbox"]:disabled + strong {
-            opacity: 0.5;
-        }
+            #aeo-schema-toolkit-container {
+                background: #fff;
+                padding: 15px;
+                border: 1px solid #ccd0d4;
+                border-radius: 4px;
+            }
+            
+            .aeo-tab-list {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                border-bottom: 1px solid #ccd0d4;
+                display: flex;
+            }
+            
+            .aeo-tab-list li {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .aeo-tab-link {
+                display: block;
+                padding: 10px 20px;
+                text-decoration: none;
+                color: #2271b1;
+                background: #f0f0f1;
+                border: 1px solid #ccd0d4;
+                border-bottom: none;
+                margin-right: 5px;
+                border-radius: 4px 4px 0 0;
+            }
+            
+            .aeo-tab-link:hover {
+                background: #fff;
+            }
+            
+            .aeo-tab-link.active {
+                background: #fff;
+                color: #000;
+                font-weight: 600;
+            }
+            
+            .aeo-tab-content {
+                display: none;
+                padding: 20px 0;
+            }
+            
+            .aeo-tab-content.active {
+                display: block;
+            }
+            
+            .aeo-tab-content h3 {
+                margin-top: 0;
+            }
+            
+            .aeo-tab-content p {
+                margin: 15px 0;
+            }
+            
+            .aeo-tab-content label {
+                font-weight: normal;
+            }
+            
+            .aeo-tab-content input[type="text"],
+            .aeo-tab-content input[type="url"],
+            .aeo-tab-content textarea {
+                padding: 8px;
+                border: 1px solid #8c8f94;
+                border-radius: 4px;
+            }
+            
+            .aeo-tab-content input[type="text"]:focus,
+            .aeo-tab-content input[type="url"]:focus,
+            .aeo-tab-content textarea:focus {
+                border-color: #2271b1;
+                outline: none;
+                box-shadow: 0 0 0 1px #2271b1;
+            }
         </style>
         
-        <!-- Simple JavaScript for tabs (inline for now) -->
+        <!-- Simple JavaScript for tabs and character counters -->
         <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Get all tab links
-            var tabLinks = document.querySelectorAll('.aeo-tab-link');
+        jQuery(document).ready(function($) {
+            // Tab switching functionality
+            $('.aeo-tab-link').on('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all tabs and content
+                $('.aeo-tab-link').removeClass('active');
+                $('.aeo-tab-content').removeClass('active');
+                
+                // Add active class to clicked tab and its content
+                $(this).addClass('active');
+                var targetTab = $(this).attr('href');
+                $(targetTab).addClass('active');
+            });
             
-            // Add click event to each tab link
-            tabLinks.forEach(function(link) {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
+            // Character counter functionality with color coding
+            function updateCharCount(inputId, counterId, minChars, maxChars) {
+                var input = $('#' + inputId);
+                var counter = $('#' + counterId);
+                
+                function updateCount() {
+                    var length = input.val().length;
+                    counter.text(length);
                     
-                    // Remove active class from all tabs and content
-                    document.querySelectorAll('.aeo-tab-link').forEach(function(l) {
-                        l.classList.remove('active');
-                    });
-                    document.querySelectorAll('.aeo-tab-content').forEach(function(c) {
-                        c.classList.remove('active');
-                    });
-                    
-                    // Add active class to clicked tab
-                    this.classList.add('active');
-                    
-                    // Show corresponding content
-                    var targetId = this.getAttribute('href');
-                    var targetContent = document.querySelector(targetId);
-                    if (targetContent) {
-                        targetContent.classList.add('active');
+                    // Color coding: green if in range, red if out of range
+                    if (length >= minChars && length <= maxChars) {
+                        counter.css('color', '#00a32a'); // WordPress green
+                    } else {
+                        counter.css('color', '#d63638'); // WordPress red
                     }
-                });
-            });
-            
-            // Schema selection limit functionality
-            var schemaCheckboxes = document.querySelectorAll('input[name="aeo_selected_schemas[]"]');
-            var limitMessage = document.getElementById('schema-limit-message');
-            
-            function updateSchemaCheckboxes() {
-                var checkedCount = document.querySelectorAll('input[name="aeo_selected_schemas[]"]:checked').length;
-                
-                if (checkedCount >= 3) {
-                    // Show limit message
-                    limitMessage.style.display = 'block';
-                    
-                    // Disable all unchecked boxes
-                    schemaCheckboxes.forEach(function(cb) {
-                        if (!cb.checked) {
-                            cb.disabled = true;
-                            // Add visual indicator to parent label
-                            cb.parentElement.style.opacity = '0.5';
-                            cb.parentElement.style.cursor = 'not-allowed';
-                        }
-                    });
-                } else {
-                    // Hide limit message
-                    limitMessage.style.display = 'none';
-                    
-                    // Enable all boxes
-                    schemaCheckboxes.forEach(function(cb) {
-                        cb.disabled = false;
-                        // Remove visual indicator from parent label
-                        cb.parentElement.style.opacity = '1';
-                        cb.parentElement.style.cursor = 'pointer';
-                    });
-                }
-            }
-            
-            // Add change event to each schema checkbox
-            schemaCheckboxes.forEach(function(checkbox) {
-                checkbox.addEventListener('change', updateSchemaCheckboxes);
-            });
-            
-            // Check on page load too
-            updateSchemaCheckboxes();
-            
-            // Character counter for Meta Title
-            var metaTitleField = document.getElementById('aeo_meta_title');
-            var metaTitleCount = document.getElementById('aeo_meta_title_count');
-            
-            if (metaTitleField && metaTitleCount) {
-                function updateMetaTitleCount() {
-                    var count = metaTitleField.value.length;
-                    metaTitleCount.textContent = count;
                 }
                 
-                updateMetaTitleCount();
-                metaTitleField.addEventListener('input', updateMetaTitleCount);
-            }
-            
-            // Character counter for Meta Description
-            var metaDescField = document.getElementById('aeo_meta_description');
-            var metaDescCount = document.getElementById('aeo_meta_description_count');
-            
-            if (metaDescField && metaDescCount) {
-                function updateMetaDescCount() {
-                    var count = metaDescField.value.length;
-                    metaDescCount.textContent = count;
-                }
+                // Update on page load
+                updateCount();
                 
-                updateMetaDescCount();
-                metaDescField.addEventListener('input', updateMetaDescCount);
+                // Update on input
+                input.on('input', updateCount);
             }
+            
+            // Initialize character counters
+            // Meta Title: 30-60 characters (green), else red
+            updateCharCount('aeo_meta_title', 'aeo_meta_title_count', 30, 60);
+            
+            // Meta Description: 120-160 characters (green), else red
+            updateCharCount('aeo_meta_description', 'aeo_meta_description_count', 120, 160);
         });
         </script>
         <?php
     }
     
     /**
-     * This function runs when someone saves a post/page
-     * It saves all our form data to the database
+     * Save the meta box data when post is saved
+     * This runs when someone clicks "Update" or "Publish"
      */
     public function save_meta_box_data($post_id) {
         // Security checks
         
-        // Check if nonce is valid (prevents fake submissions)
-        if (!isset($_POST['aeo_schema_toolkit_nonce']) || 
-            !wp_verify_nonce($_POST['aeo_schema_toolkit_nonce'], 'aeo_schema_toolkit_meta_box')) {
+        // 1. Check if nonce is set (prevents fake submissions)
+        if (!isset($_POST['aeo_schema_toolkit_nonce'])) {
             return;
         }
         
-        // Don't save on autosave
+        // 2. Verify the nonce is valid
+        if (!wp_verify_nonce($_POST['aeo_schema_toolkit_nonce'], 'aeo_schema_toolkit_meta_box')) {
+            return;
+        }
+        
+        // 3. Don't save during autosave
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
             return;
         }
         
-        // Check if user has permission to edit this post
+        // 4. Check user has permission to edit this post
         if (!current_user_can('edit_post', $post_id)) {
             return;
         }
         
-        // Collect all form data into one array
-        $meta_data = array();
+        // Collect all form data into an array
+        $data = array(
+            // SEO fields
+            'meta_title' => isset($_POST['aeo_meta_title']) ? sanitize_text_field($_POST['aeo_meta_title']) : '',
+            'meta_description' => isset($_POST['aeo_meta_description']) ? sanitize_textarea_field($_POST['aeo_meta_description']) : '',
+            'canonical_url' => isset($_POST['aeo_canonical_url']) ? esc_url_raw($_POST['aeo_canonical_url']) : '',
+            'robots_noindex' => isset($_POST['aeo_robots_noindex']) ? true : false,
+            'robots_nofollow' => isset($_POST['aeo_robots_nofollow']) ? true : false,
+            
+            // Social media fields
+            'og_title' => isset($_POST['aeo_og_title']) ? sanitize_text_field($_POST['aeo_og_title']) : '',
+            'og_description' => isset($_POST['aeo_og_description']) ? sanitize_textarea_field($_POST['aeo_og_description']) : '',
+            'og_image' => isset($_POST['aeo_og_image']) ? esc_url_raw($_POST['aeo_og_image']) : '',
+            
+            // Schema field (new simplified version)
+            'custom_schema' => isset($_POST['aeo_custom_schema']) ? wp_kses_post($_POST['aeo_custom_schema']) : '',
+        );
         
-        // SEO Basic fields
-        $meta_data['meta_title'] = isset($_POST['aeo_meta_title']) ? sanitize_text_field($_POST['aeo_meta_title']) : '';
-        $meta_data['meta_description'] = isset($_POST['aeo_meta_description']) ? sanitize_textarea_field($_POST['aeo_meta_description']) : '';
-        $meta_data['canonical_url'] = isset($_POST['aeo_canonical_url']) ? esc_url_raw($_POST['aeo_canonical_url']) : '';
-        $meta_data['robots_noindex'] = isset($_POST['aeo_robots_noindex']) ? true : false;
-        $meta_data['robots_nofollow'] = isset($_POST['aeo_robots_nofollow']) ? true : false;
-        
-        // Social Media fields
-        $meta_data['og_title'] = isset($_POST['aeo_og_title']) ? sanitize_text_field($_POST['aeo_og_title']) : '';
-        $meta_data['og_description'] = isset($_POST['aeo_og_description']) ? sanitize_textarea_field($_POST['aeo_og_description']) : '';
-        $meta_data['og_image'] = isset($_POST['aeo_og_image']) ? esc_url_raw($_POST['aeo_og_image']) : '';
-        
-        // Schema fields
-        $selected_schemas = isset($_POST['aeo_selected_schemas']) ? $_POST['aeo_selected_schemas'] : array();
-        // Limit to 3 schemas maximum
-        if (count($selected_schemas) > 3) {
-            $selected_schemas = array_slice($selected_schemas, 0, 3);
-        }
-        // Clean the schema values
-        $meta_data['selected_schemas'] = array_map('sanitize_key', $selected_schemas);
-        
-        // Save all data as one JSON field in the database
-        // update_post_meta($post_id, '_aeo_schema_toolkit_data', $meta_data);
-        // Above line is commented out to avoid saving in the database for now
-        // Save the data as a JSON string **** NEXT 2 lines are commented out for testing purposes
-        //$meta_data_json = json_encode($meta_data);
-        //update_post_meta($post_id, '_aeo_schema_toolkit_data', $meta_data_json);
-        // Optional: Also save individual fields for easier querying (we can add this later)
-        // update_post_meta($post_id, '_aeo_meta_title', $meta_data['meta_title']);
-        // update_post_meta($post_id, '_aeo_meta_description', $meta_data['meta_description']);
-
-        // Save all data as an array (WordPress will serialize automatically)
-    update_post_meta($post_id, '_aeo_schema_toolkit_data', $meta_data);
-
-        //
+        // Use our meta handler to save the data
+        AEO_Meta_Handler::save_meta($post_id, $data);
     }
 }

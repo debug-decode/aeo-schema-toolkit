@@ -2,11 +2,12 @@
 /**
  * File name: class-meta-handler.php
  * Location: aeo-schema-toolkit/includes/class-meta-handler.php
- * Last Updated: 20250728 (28 JUL 2025)
+ * Last Updated: 20250129 (29 JAN 2025)
+ * Version: 2.1.8
  * This file handles all database operations for storing and retrieving plugin data
  * 
  * What this file does:
- * 1. Saves form data as JSON in WordPress meta fields
+ * 1. Saves form data as array in WordPress meta fields
  * 2. Retrieves and decodes saved data for display in forms
  * 3. Sanitizes all input data before saving to database
  * 4. Provides default values when no data exists
@@ -20,7 +21,7 @@ if (!defined('ABSPATH')) {
 class AEO_Meta_Handler {
     
     /**
-     * Meta key name for storing all plugin data as JSON
+     * Meta key name for storing all plugin data
      */
     private static $meta_key = '_aeo_schema_toolkit_data';
     
@@ -45,6 +46,9 @@ class AEO_Meta_Handler {
         'twitter_image' => '',
         
         // Schema Fields
+        'custom_schema' => '',
+        
+        // Legacy schema fields (kept for backward compatibility)
         'selected_schemas' => array(),
         'article_headline' => '',
         'article_description' => '',
@@ -70,7 +74,6 @@ class AEO_Meta_Handler {
         'org_social_twitter' => '',
         'org_social_linkedin' => '',
         'org_description' => '',
-        // Service Schema Fields
         'service_name' => '',
         'service_description' => '',
         'service_type' => '',
@@ -97,22 +100,8 @@ class AEO_Meta_Handler {
         
         // Merge with defaults to ensure all fields exist
         $final_data = array_merge(self::$defaults, $sanitized_data);
-       
-        // START of Commenting out JSON Storage for now on 25 JUL 2025
-        /* // Convert to JSON for storage
-        $json_data = json_encode($final_data, JSON_UNESCAPED_UNICODE);
         
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            error_log('AEO Schema Toolkit: JSON encoding error: ' . json_last_error_msg());
-            return false;
-        }
-        */
-        // END JSON CODE
-
-
-        // Save to database
-        // $result = update_post_meta($post_id, self::$meta_key, $json_data);
-        // Store as ARRAY not JSON for now
+        // Save to database as array
         $result = update_post_meta($post_id, self::$meta_key, $final_data);
         
         // Log success/failure
@@ -137,30 +126,6 @@ class AEO_Meta_Handler {
             error_log('AEO Schema Toolkit: Invalid post ID provided to get_meta()');
             return self::$defaults;
         }
-
-        /* OLD CODE BLOCK 25 JUL 2025 
-        // Get raw data from database
-        $raw_data = get_post_meta($post_id, self::$meta_key, true);
-        
-        // If no data exists, return defaults
-        if (empty($raw_data)) {
-            return self::get_defaults_with_auto_population($post_id);
-        }
-        
-        // Decode JSON data
-        $decoded_data = json_decode($raw_data, true);
-        
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            error_log('AEO Schema Toolkit: JSON decoding error for post ID ' . $post_id . ': ' . json_last_error_msg());
-            return self::get_defaults_with_auto_population($post_id);
-        }
-        
-        // Merge with defaults to handle any missing fields
-        $final_data = array_merge(self::$defaults, $decoded_data);
-        
-        return $final_data;
-    }
-        */
         
         // Get raw data from database
         $raw_data = get_post_meta($post_id, self::$meta_key, true);
@@ -170,21 +135,19 @@ class AEO_Meta_Handler {
             $decoded = json_decode($raw_data, true);
             if (is_array($decoded)) {
                 $raw_data = $decoded;
-                // Optional: Save back as array for future loads
+                // Save back as array for future loads
                 update_post_meta($post_id, self::$meta_key, $raw_data);
-    }
-}
+            }
+        }
 
-if (empty($raw_data) || !is_array($raw_data)) {
-    return self::get_defaults_with_auto_population($post_id);
-}
+        if (empty($raw_data) || !is_array($raw_data)) {
+            return self::get_defaults_with_auto_population($post_id);
+        }
 
-// Merge with defaults to handle any missing fields
-$final_data = array_merge(self::$defaults, $raw_data);
+        // Merge with defaults to handle any missing fields
+        $final_data = array_merge(self::$defaults, $raw_data);
 
-return $final_data;
-
-
+        return $final_data;
     }
     
     /**
@@ -253,6 +216,14 @@ return $final_data;
         
         foreach ($text_fields as $field) {
             $sanitized[$field] = isset($data[$field]) ? sanitize_text_field($data[$field]) : '';
+        }
+        
+        // Custom schema field - allow JSON content
+        if (isset($data['custom_schema'])) {
+            // Strip all tags but preserve JSON structure
+            $sanitized['custom_schema'] = wp_kses_post($data['custom_schema']);
+        } else {
+            $sanitized['custom_schema'] = '';
         }
         
         // URL fields - sanitize as URLs
